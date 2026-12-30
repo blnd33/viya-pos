@@ -1,0 +1,41 @@
+# VIYA POS: design
+
+## Why
+VIYA's cafeteria and market sells food, drinks and market items for cash. Two shifts share one
+drawer. When a shift starts or ends, the counted cash must match the system, or the gap must be
+visible with a name and a time beside it.
+
+## Decisions (made with the client)
+- Runs online on a server. Selling needs internet.
+- Cashiers count **blind**: the expected amount is shown only after the count is submitted.
+- Currency is the Iraqi dinar. All amounts are whole multiples of 250, the smallest note.
+- Arabic (right to left) and English.
+- Both shifts use the same accounts. One super admin role sees everything.
+
+## Approaches considered
+| Approach | Trade-off |
+|---|---|
+| **Node.js + SQLite, one process (chosen)** | Cheap, simple to back up (one file). Needs a server with a persistent disk. |
+| Browser-only app | Simplest, but clearing the browser erases the money records. |
+| Hosted cloud database | No server care, but monthly cost and a third party holding the data. |
+
+## Cash rules
+- `expected = opening count + cash sales - voided sales + cash in - cash out`
+- `difference = counted - expected`: 0 is correct, below is short, above is over.
+- Only one shift is open at a time, because there is one drawer.
+- A new shift's opening count is compared with what the last shift left, adjusted by any cash the
+  admin moved between shifts.
+- Closed shifts are final. Only the admin can void a sale, and only while its shift is open.
+- Only the person who opened a shift, or an admin, can sell on it or close it.
+- A shift's sales belong to the date it opened, even if it runs past midnight.
+- Every sale and cash movement carries a unique id, so a retry after a dropped connection is never
+  recorded twice.
+
+## Look
+Logo red `#CB1517` is reserved for the brand and the charge button; navy `#181C35` does the rest.
+The typeface is Alexandria, whose Latin letters match the logo's lettering and which was drawn with
+Arabic as an equal. The signature element is the cash count: a drawer with one compartment per
+note, tinted like the real note.
+
+## Not included
+Stock levels, receipt printing, card payments, supplier purchases.

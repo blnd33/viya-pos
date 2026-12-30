@@ -1,0 +1,112 @@
+import { api, whenSignedOut } from './api.js';
+import { applyLang, errorText, getLang, setZone, t } from './i18n.js';
+import { actions, html, icon, render } from './ui.js';
+import { sellView, forgetSale } from './views/sell.js';
+import { drawerView } from './views/drawer.js';
+import { reportsView, shiftsView } from './views/reports.js';
+import { itemsView } from './views/items.js';
+import { usersView } from './views/users.js';
+
+const root = document.getElementById('app');
+const VIEWS = { sell: sellView, drawer: drawerView, reports: reportsView, shifts: shiftsView, items: itemsView, users: usersView };
+const CASHIER = ['sell', 'drawer'];
+
+let user = null;
+let leave = null;
+let visit = 0;
+
+const pages = () => (user.role === 'admin' ? Object.keys(VIEWS) : CASHIER);
+const current = () => { const p = location.hash.slice(2); return pages().includes(p) ? p : 'sell'; };
+export const go = (page) => { if (location.hash === `#/${page}`) show(); else location.hash = `#/${page}`; };
+const switchLang = () => { applyLang(getLang() === 'ar' ? 'en' : 'ar'); if (user) shell(); else signIn(); };
+
+function closeDialogs() { document.querySelectorAll('dialog').forEach((d) => d.close()); }
+
+function signIn(message = '') {
+  user = null;
+  leave?.();
+  leave = null;
+  visit++;
+  closeDialogs();
+  render(root, html`<main class="signin">
+    <div class="signin-art" aria-hidden="true"><img src="/img/mark.svg" alt=""></div>
+    <div class="signin-side">
+      <button class="lang" data-do="lang" lang="${getLang() === 'ar' ? 'en' : 'ar'}">${t('other_language')}</button>
+      <form>
+        <img class="logo" src="/img/logo.svg" alt="VIYA Institutes &amp; Vocational High Schools" width="282" height="133">
+        <p>${t('sign_in_hint')}</p>
+        <label class="field"><span>${t('username')}</span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto" required></label>
+        <label class="field"><span>${t('password')}</span><input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="error" role="alert" ${message ? '' : html`hidden`}>${message}</p>
+        <button class="btn primary big">${t('sign_in')}</button>
+      </form>
+    </div></main>`);
+  const form = root.querySelector('form');
+  form.username.focus();
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('.primary');
+    button.disabled = true;
+    try {
+      start(await api.post('/login', { username: form.username.value, password: form.password.value }));
+    } catch (err) {
+      const box = form.querySelector('.error');
+      box.textContent = errorText(err);
+      box.hidden = false;
+      button.disabled = false;
+      form.password.select();
+    }
+  });
+}
+
+function shell() {
+  closeDialogs();
+  render(root, html`<header class="bar">
+      <a class="brand" href="#/sell"><img src="/img/logo.svg" alt="VIYA" height="46"></a>
+      <nav>${pages().map((p) => html`<a href="#/${p}">${icon(p)}<span>${t(p)}</span></a>`)}</nav>
+      <div class="who"><button class="lang" data-do="lang" lang="${getLang() === 'ar' ? 'en' : 'ar'}">${t('other_language')}</button>
+        <span class="who-name">${user.name}</span><button class="link" data-do="out">${t('sign_out')}</button></div>
+    </header><main id="view"></main>`);
+  show();
+}
+
+async function show() {
+  if (!user) return;
+  leave?.();
+  leave = null;
+  const page = current();
+  const mine = ++visit;
+  for (const a of root.querySelectorAll('nav a')) {
+    if (a.hash === `#/${page}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  // A fresh element per visit drops every listener the last page added.
+  const view = document.createElement('main');
+  view.id = 'view';
+  view.className = `view-${page}`;
+  root.querySelector('#view').replaceWith(view);
+  try {
+    const cleanup = await VIEWS[page](view, { user, go, active: () => mine === visit });
+    if (mine === visit) leave = cleanup; else cleanup?.();
+  } catch (err) {
+    if (mine !== visit) return;
+    if (!err.code) console.error(err);
+    render(view, html`<div class="empty"><p>${errorText(err)}</p><button class="btn primary" data-do="retry">${t('try_again')}</button></div>`);
+    view.querySelector('button').addEventListener('click', show);
+  }
+}
+
+function start(session) {
+  user = session;
+  setZone(session.time_zone);
+  shell();
+}
+
+actions(root, {
+  lang: switchLang,
+  out: async () => { await api.post('/logout'); forgetSale(); location.hash = ''; signIn(); },
+});
+whenSignedOut(() => { if (user) signIn(t('e_signed_out')); });
+addEventListener('hashchange', show);
+
+applyLang();
+api.get('/me').then(start, (err) => signIn(err.code === 'signed_out' ? '' : errorText(err)));
