@@ -9,6 +9,8 @@ const empty = () => ({ id: newId(), lines: [], received: null, pending: null });
 // The sale survives a page refresh, together with its id, so a retry is never recorded twice.
 let sale = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? empty(); } catch { return empty(); } })();
 const keep = () => localStorage.setItem(KEY, JSON.stringify(sale));
+/** True while a sale was sent but the server's answer never arrived. */
+export const saleUnconfirmed = () => Boolean(sale.pending);
 export const forgetSale = () => { sale = empty(); localStorage.removeItem(KEY); };
 
 export async function sellView(el, { user, go, active }) {

@@ -41,6 +41,16 @@ export function createDrawer({ db, now, local }) {
     return shift;
   }
 
+  const openingResult = (s) => ({
+    shift_id: s.id, counted: s.opening_counted, expected: s.opening_expected,
+    difference: s.opening_expected === null ? null : s.opening_counted - s.opening_expected,
+  });
+  const closingResult = (s) => ({
+    shift_id: s.id, counted: s.closing_counted, expected: s.closing_expected,
+    difference: s.closing_counted - s.closing_expected,
+  });
+  const shiftById = (id) => db.prepare('SELECT * FROM shifts WHERE id = ?').get(id);
+
   const saleById = (id) => {
     const s = db.prepare('SELECT * FROM sales WHERE id = ?').get(id);
     return { id: s.id, total: s.total, received: s.received, change: s.received - s.total, sold_at: s.sold_at };
@@ -63,27 +73,35 @@ export function createDrawer({ db, now, local }) {
       check(input.number === 1 || input.number === 2);
       const { counts, total } = countNotes(input.counts);
       return tx(db, () => {
-        check(!openRow(), 'shift_already_open', 409);
+        const open = openRow();
+        // The same count again means the first answer was lost on the way back.
+        if (open?.user_id === user.id && open.number === input.number && open.opening_counts === JSON.stringify(counts)) return openingResult(open);
+        check(!open, 'shift_already_open', 409);
         const expected = balanceBetweenShifts();
         const { lastInsertRowid } = db.prepare(`INSERT INTO shifts
           (number, business_date, user_id, opened_at, opening_counts, opening_counted, opening_expected)
           VALUES (?, ?, ?, ?, ?, ?, ?)`)
           .run(input.number, local().date, user.id, now(), JSON.stringify(counts), total, expected);
-        return {
-          shift_id: Number(lastInsertRowid), counted: total, expected,
-          difference: expected === null ? null : total - expected,
-        };
+        return openingResult(shiftById(Number(lastInsertRowid)));
       });
     },
 
+    /** `shift_id` is the shift the person was looking at, so an old screen cannot close a newer one. */
     closeShift(user, input) {
       const { counts, total } = countNotes(input.counts);
+      check(input.shift_id === undefined || isId(input.shift_id));
       return tx(db, () => {
+        const asked = input.shift_id && shiftById(input.shift_id);
+        if (asked?.closed_at) {
+          check(asked.closed_by === user.id && asked.closing_counts === JSON.stringify(counts), 'shift_closed', 409);
+          return closingResult(asked);
+        }
         const shift = myOpenShift(user);
+        check(!input.shift_id || shift.id === input.shift_id, 'shift_closed', 409);
         const { expected } = live(shift);
         db.prepare(`UPDATE shifts SET closed_at=?, closed_by=?, closing_counts=?, closing_counted=?, closing_expected=?, note=?
           WHERE id=?`).run(now(), user.id, JSON.stringify(counts), total, expected, text(input.note, 300), shift.id);
-        return { shift_id: shift.id, counted: total, expected, difference: total - expected };
+        return closingResult(shiftById(shift.id));
       });
     },
 
@@ -112,7 +130,8 @@ export function createDrawer({ db, now, local }) {
       for (const l of lines) check(l && isId(l.item_id) && Number.isSafeInteger(l.qty) && l.qty > 0 && l.qty <= 999);
       check(Number.isSafeInteger(input.received) && input.received >= 0 && input.received <= 1_000_000_000);
       return tx(db, () => {
-        const done = db.prepare('SELECT id FROM sales WHERE client_id = ? AND user_id = ?').get(id, user.id);
+        // Whoever is signed in now may confirm it: the id is random and known only to that till.
+        const done = db.prepare('SELECT id FROM sales WHERE client_id = ?').get(id);
         if (done) return saleById(done.id);
 
         const shift = myOpenShift(user);

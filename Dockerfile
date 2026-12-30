@@ -6,6 +6,7 @@ RUN npm ci --omit=dev
 COPY server.js ./
 COPY src ./src
 COPY public ./public
+COPY scripts ./scripts
 RUN mkdir /data && chown node /data
 VOLUME /data
 USER node

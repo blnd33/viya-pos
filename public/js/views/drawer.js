@@ -1,6 +1,7 @@
 import { api, newId } from '../api.js';
 import { num, t, time } from '../i18n.js';
 import { actions, confirmDialog, field, formDialog, html, money, readAmount, render, toast } from '../ui.js';
+import { saleUnconfirmed } from './sell.js';
 import { countResult, countTray, equation, wireTray } from '../count.js';
 
 const REFRESH_MS = 15_000;
@@ -57,6 +58,8 @@ export async function drawerView(el, { user, go, active }) {
   }
 
   function drawEnd() {
+    // Its cash is already in the drawer, so the count would be wrong without it.
+    if (saleUnconfirmed()) { toast(t('confirm_first'), 'bad'); go('sell'); return; }
     counting = true;
     render(el, html`<div class="count-page"><div class="page-head"><div><h1>${t('end_title', { n: state.shift.number })}</h1><p>${t('end_body')}</p></div>
       <button class="btn" data-do="back">${t('back')}</button></div>
@@ -100,7 +103,7 @@ export async function drawerView(el, { user, go, active }) {
       number = Number(el.querySelector('[name=number]:checked').value);
       return submit(read, '/drawer/open', () => ({ number }), t('start_selling'), () => go('sell'));
     },
-    close: () => submit(read, '/drawer/close', () => ({ note: el.querySelector('[name=note]').value }), t('done'), refresh),
+    close: () => submit(read, '/drawer/close', () => ({ shift_id: state.shift.id, note: el.querySelector('[name=note]').value }), t('done'), refresh),
   });
 
   draw();

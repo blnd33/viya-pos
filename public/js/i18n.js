@@ -22,6 +22,8 @@ const TEXT = {
   remove_one: ['Remove one', 'إنقاص واحد'], add_one: ['Add one', 'إضافة واحد'],
   pending_title: ['This sale is not confirmed yet', 'لم يتم تأكيد هذا البيع بعد'],
   pending_body: ['The connection dropped while saving. Try again: it will not be charged twice.', 'انقطع الاتصال أثناء الحفظ. حاول مرة أخرى: لن يُسجَّل البيع مرتين.'],
+  confirm_first: ['Confirm the last sale first.', 'أكّد عملية البيع الأخيرة أولاً.'],
+  latest_only: ['Showing the latest {n}. The totals include all of them.', 'يظهر أحدث {n} فقط. المجاميع تشمل الكل.'],
   try_again: ['Try again', 'حاول مرة أخرى'], view_sale: ['View sale', 'عرض البيع'],
   // Shifts and the drawer
   shift_n: ['Shift {n}', 'الوردية {n}'], start_shift: ['Start shift', 'بدء الوردية'],

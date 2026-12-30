@@ -71,7 +71,7 @@ export async function reportsView(el, ctx) {
         ${breakdown(t('by_category'), r.by_category, nameOf, t('qty'))}
         ${breakdown(t('by_shift'), r.by_shift, (s) => t('shift_n', { n: s.number }), t('sales'))}
         ${breakdown(t('by_cashier'), r.by_cashier, (c) => c.name, t('sales'))}</div></div>` : html`<div class="empty"><p>${t('no_sales')}</p></div>`}
-      ${r.movements.length > 0 && html`<section class="panel"><h2>${t('movements')}</h2>${movementRows(r.movements)}</section>`}`;
+      ${r.movements.length > 0 && html`<section class="panel"><h2>${t('movements')}</h2>${movementRows(r.movements)}${r.movements.length === 200 && html`<p class="muted small">${t('latest_only', { n: 200 })}</p>`}</section>`}`;
   });
   actions(el, { retry: page.refresh });
   await page.refresh();

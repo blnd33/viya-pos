@@ -7,6 +7,8 @@ const scrypt = promisify(scryptCb);
 const SESSION_MS = 16 * 60 * 60_000;
 const LOCK_MS = 5 * 60_000;
 const MAX_TRIES = 5;
+// Every till at the institute shares one internet address, so this one is roomier.
+const MAX_TRIES_PER_ADDRESS = 30;
 
 const sha = (v) => createHash('sha256').update(v).digest('hex');
 
@@ -23,6 +25,14 @@ const publicUser = (u) => u && { id: u.id, username: u.username, name: u.name, r
 export function createAccounts({ db, now }) {
   const byId = (id) => db.prepare('SELECT * FROM users WHERE id = ?').get(id);
   const failures = new Map();
+
+  /** Counts a try before the slow password check, so parallel guesses cannot slip past the limit. */
+  function countTry(key, max) {
+    let f = failures.get(key);
+    if (!f || now() > f.until) f = { count: 0, until: 0 };
+    check(f.count < max, 'too_many_tries', 429);
+    failures.set(key, { count: f.count + 1, until: now() + LOCK_MS });
+  }
   const decoy = hashPassword(randomBytes(16).toString('hex'));
 
   function clean(input, { creating }) {
@@ -87,6 +97,13 @@ export function createAccounts({ db, now }) {
       });
     },
 
+    /** For the person who runs the server, when the only admin forgot their password. */
+    async resetPassword(username, password) {
+      const user = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+      check(user, 'not_found', 404);
+      return this.update(user.id, { password, active: true });
+    },
+
     /** Creates the first admin. Returns false when any user already exists. */
     async ensureAdmin({ username, password }) {
       if (db.prepare('SELECT 1 FROM users LIMIT 1').get()) return false;
@@ -97,18 +114,16 @@ export function createAccounts({ db, now }) {
     async login({ username, password, address }) {
       const name = text(username, 40);
       const key = `${address}|${name.toLowerCase()}`;
-      if (failures.size > 5000) failures.clear();
-      let f = failures.get(key);
-      if (!f || now() > f.until) f = { count: 0, until: 0 };
-      check(f.count < MAX_TRIES, 'too_many_tries', 429);
-      // Counted before the slow check so parallel guesses cannot slip past the limit.
-      failures.set(key, { count: f.count + 1, until: now() + LOCK_MS });
+      if (failures.size > 1000) for (const [k, f] of failures) if (now() > f.until) failures.delete(k);
+      countTry(key, MAX_TRIES);
+      countTry(address, MAX_TRIES_PER_ADDRESS);
 
       const user = name && db.prepare('SELECT * FROM users WHERE username = ? AND active = 1').get(name);
       const ok = await verifyPassword(typeof password === 'string' ? password.slice(0, 200) : '', user ? user.password : await decoy);
       check(user && ok, 'wrong_login', 401);
 
       failures.delete(key);
+      failures.get(address).count--;
       const token = randomBytes(32).toString('base64url');
       db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now());
       db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(sha(token), user.id, now() + SESSION_MS);

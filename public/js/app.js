@@ -1,8 +1,8 @@
 import { api, whenSignedOut } from './api.js';
 import { canInstall, install, startWorker } from './install.js';
 import { applyLang, errorText, getLang, setZone, t } from './i18n.js';
-import { actions, html, icon, render } from './ui.js';
-import { sellView, forgetSale } from './views/sell.js';
+import { actions, html, icon, render, toast } from './ui.js';
+import { sellView, forgetSale, saleUnconfirmed } from './views/sell.js';
 import { drawerView } from './views/drawer.js';
 import { reportsView, shiftsView } from './views/reports.js';
 import { itemsView } from './views/items.js';
@@ -117,7 +117,10 @@ actions(root, {
   install,
   boot: () => boot(),
   lang: switchLang,
-  out: async () => { await api.post('/logout'); forgetSale(); location.hash = ''; signIn(); },
+  out: async () => {
+    if (saleUnconfirmed()) { toast(t('confirm_first'), 'bad'); go('sell'); return; }
+    await api.post('/logout'); forgetSale(); location.hash = ''; signIn();
+  },
 });
 whenSignedOut(() => { if (user) signIn(t('e_signed_out')); });
 addEventListener('hashchange', show);

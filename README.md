@@ -47,6 +47,10 @@ per database.
 
 `npm run backup -- /path/to/another/disk` copies the database safely while the POS is in use.
 
+### Forgotten admin password
+
+On the server, run `npm run reset-password -- admin`. It prints a new password once.
+
 ## Install it as an app
 
 The POS is a PWA, so it opens in its own window with the VIYA icon. It must be online with HTTPS.
