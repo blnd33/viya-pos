@@ -47,6 +47,17 @@ per database.
 
 `npm run backup -- /path/to/another/disk` copies the database safely while the POS is in use.
 
+## Install it as an app
+
+The POS is a PWA, so it opens in its own window with the VIYA icon. It must be online with HTTPS.
+
+- **Computer or Android (Chrome, Edge):** open the site and press **Install the app** on the sign-in
+  page, or the install icon in the address bar.
+- **iPhone or iPad:** open the site in Safari, then Share, then **Add to Home Screen**.
+
+Updates arrive by themselves the next time the app is opened with internet. Without internet the app
+still opens, but selling waits for the connection, so the drawer amount is always the true one.
+
 ## First steps for the admin
 
 1. Sign in and add categories and items (**Items**).

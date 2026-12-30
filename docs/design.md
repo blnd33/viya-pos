@@ -31,6 +31,11 @@ visible with a name and a time beside it.
 - Every sale and cash movement carries a unique id, so a retry after a dropped connection is never
   recorded twice.
 
+## Installed app (PWA)
+The service worker saves only the screens, network first, so tills update on their next start. It
+never stores `/api` answers: an old drawer amount would be worse than none. Offline selling is left
+out on purpose, because two devices could then disagree about the one cash drawer.
+
 ## Look
 Logo red `#CB1517` is reserved for the brand and the charge button; navy `#181C35` does the rest.
 The typeface is Alexandria, whose Latin letters match the logo's lettering and which was drawn with

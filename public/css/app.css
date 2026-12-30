@@ -54,8 +54,11 @@ fieldset { border: 0; padding: 0; } legend { font-size: .88rem; font-weight: 550
 .tag { font-size: .8rem; background: var(--ground); padding: 2px 8px; border-radius: 6px; }
 
 /* Header */
-#app { min-height: 100dvh; display: flex; flex-direction: column; }
-.bar { display: flex; align-items: stretch; gap: 28px; height: 68px; padding-inline: 20px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+:root { --banner: 0px; } :root.offline { --banner: 40px; }
+#offline { position: fixed; inset: 0 0 auto; height: var(--banner); z-index: 7; background: var(--over-bg); color: var(--over); font-weight: 600; font-size: .92rem; display: grid; place-items: center; text-align: center; line-height: 1.25; padding-inline: 12px; }
+body { padding-top: var(--banner); }
+#app { min-height: calc(100dvh - var(--banner)); display: flex; flex-direction: column; }
+.bar { display: flex; align-items: stretch; gap: 28px; height: 68px; padding-inline: 20px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: var(--banner); z-index: 5; }
 .brand { display: flex; align-items: center; } .brand img { height: 48px; width: auto; display: block; }
 .bar nav { display: flex; gap: 4px; flex: 1; }
 .bar nav a { display: flex; align-items: center; gap: 8px; padding-inline: 12px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: .95rem; border-block: 3px solid transparent; white-space: nowrap; }
@@ -74,7 +77,7 @@ fieldset { border: 0; padding: 0; } legend { font-size: .88rem; font-weight: 550
 .signin .logo { display: block; width: 250px; height: auto; margin-bottom: 28px; } .signin .btn { width: 100%; margin-top: 10px; }
 
 /* Selling */
-.view-sell { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: minmax(0, 1fr); flex: none !important; height: calc(100dvh - 68px); }
+.view-sell { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: minmax(0, 1fr); flex: none !important; height: calc(100dvh - 68px - var(--banner)); }
 .shop { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .shop-top { padding: 16px 20px 12px; display: grid; gap: 12px; }
 .search { border-color: var(--line); }

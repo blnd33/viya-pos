@@ -1,4 +1,5 @@
 import { api, whenSignedOut } from './api.js';
+import { canInstall, install, startWorker } from './install.js';
 import { applyLang, errorText, getLang, setZone, t } from './i18n.js';
 import { actions, html, icon, render } from './ui.js';
 import { sellView, forgetSale } from './views/sell.js';
@@ -14,11 +15,19 @@ const CASHIER = ['sell', 'drawer'];
 let user = null;
 let leave = null;
 let visit = 0;
+let failed = null;
 
 const pages = () => (user.role === 'admin' ? Object.keys(VIEWS) : CASHIER);
 const current = () => { const p = location.hash.slice(2); return pages().includes(p) ? p : 'sell'; };
 export const go = (page) => { if (location.hash === `#/${page}`) show(); else location.hash = `#/${page}`; };
-const switchLang = () => { applyLang(getLang() === 'ar' ? 'en' : 'ar'); if (user) shell(); else signIn(); };
+const switchLang = () => { applyLang(getLang() === 'ar' ? 'en' : 'ar'); connection(); if (user) shell(); else signIn(); };
+
+function connection() {
+  const box = document.getElementById('offline');
+  box.hidden = navigator.onLine;
+  box.textContent = navigator.onLine ? '' : t('offline_bar');
+  document.documentElement.classList.toggle('offline', !navigator.onLine);
+}
 
 function closeDialogs() { document.querySelectorAll('dialog').forEach((d) => d.close()); }
 
@@ -39,6 +48,7 @@ function signIn(message = '') {
         <label class="field"><span>${t('password')}</span><input name="password" type="password" autocomplete="current-password" required></label>
         <p class="error" role="alert" ${message ? '' : html`hidden`}>${message}</p>
         <button class="btn primary big">${t('sign_in')}</button>
+        <button type="button" class="btn" data-do="install" ${canInstall() ? '' : html`hidden`}>${t('install_app')}</button>
       </form>
     </div></main>`);
   const form = root.querySelector('form');
@@ -74,6 +84,7 @@ async function show() {
   if (!user) return;
   leave?.();
   leave = null;
+  failed = null;
   const page = current();
   const mine = ++visit;
   for (const a of root.querySelectorAll('nav a')) {
@@ -90,6 +101,7 @@ async function show() {
   } catch (err) {
     if (mine !== visit) return;
     if (!err.code) console.error(err);
+    failed = show;
     render(view, html`<div class="empty"><p>${errorText(err)}</p><button class="btn primary" data-do="retry">${t('try_again')}</button></div>`);
     view.querySelector('button').addEventListener('click', show);
   }
@@ -102,11 +114,30 @@ function start(session) {
 }
 
 actions(root, {
+  install,
+  boot: () => boot(),
   lang: switchLang,
   out: async () => { await api.post('/logout'); forgetSale(); location.hash = ''; signIn(); },
 });
 whenSignedOut(() => { if (user) signIn(t('e_signed_out')); });
 addEventListener('hashchange', show);
 
+async function boot() {
+  failed = null;
+  try {
+    start(await api.get('/me'));
+  } catch (err) {
+    if (err.code === 'signed_out') { signIn(); return; }
+    failed = boot;
+    render(root, html`<main class="empty"><img src="/img/logo.svg" alt="VIYA" width="250"><p>${errorText(err)}</p>
+      <button class="btn primary" data-do="boot">${t('try_again')}</button></main>`);
+  }
+}
+addEventListener('offline', connection);
+// A page that could not load tries again by itself; one that did load is left as it is.
+addEventListener('online', () => { connection(); failed?.(); });
+
 applyLang();
-api.get('/me').then(start, (err) => signIn(err.code === 'signed_out' ? '' : errorText(err)));
+connection();
+startWorker();
+boot();

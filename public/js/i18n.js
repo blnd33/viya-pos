@@ -7,6 +7,8 @@ const TEXT = {
   // Sign in
   sign_in: ['Sign in', 'تسجيل الدخول'], username: ['Username', 'اسم المستخدم'], password: ['Password', 'كلمة المرور'],
   sign_in_hint: ['Sign in to open the till.', 'سجّل الدخول لفتح نقطة البيع.'],
+  install_app: ['Install the app', 'تثبيت التطبيق'],
+  offline_bar: ['No internet. Selling continues when the connection is back.', 'لا يوجد إنترنت. يستمر البيع عند عودة الاتصال.'],
   // Selling
   all: ['All', 'الكل'], search_items: ['Search or scan a barcode', 'ابحث أو امسح الباركود'],
   no_match: ['No item matches "{q}".', 'لا توجد مادة تطابق «{q}».'],
