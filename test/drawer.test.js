@@ -36,6 +36,14 @@ test('a retried cash movement is recorded once', () => {
   assert.equal(drawer.closeShift(ali, { counts: {} }).expected, 7000);
 });
 
+test('cash can go in and out without a reason', () => {
+  const { drawer, ali } = setup();
+  drawer.openShift(ali, { number: 1, counts: { 10000: 1 } });
+  drawer.move(ali, { client_id: 'm1', type: 'out', amount: 3000, reason: '' });
+  drawer.move(ali, { client_id: 'm2', type: 'in', amount: 1000 });
+  assert.equal(drawer.closeShift(ali, { counts: {} }).expected, 8000);
+});
+
 test('a voided sale leaves the expected amount', () => {
   const { drawer, admin, ali, tea, sell } = setup();
   drawer.openShift(ali, { number: 1, counts: {} });

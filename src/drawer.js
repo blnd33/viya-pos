@@ -111,7 +111,6 @@ export function createDrawer({ db, now, local }) {
       const reason = text(input.reason, 120);
       check(input.type === 'in' || input.type === 'out');
       check(isAmount(input.amount), 'invalid_amount');
-      check(reason, 'reason_required');
       return tx(db, () => {
         if (db.prepare('SELECT 1 FROM movements WHERE client_id = ?').get(id)) return { ok: true };
         const open = openRow();

@@ -53,7 +53,7 @@ const TEXT = {
   opening: ['Opening count', 'النقد الافتتاحي'], sales: ['Sales', 'المبيعات'], cash_in: ['Cash in', 'نقد داخل'], cash_out: ['Cash out', 'نقد خارج'],
   move_title_in: ['Put cash in', 'إدخال نقد'], move_title_out: ['Take cash out', 'إخراج نقد'],
   move_help: ['Record any cash that moves without a sale, so the count stays correct.', 'سجّل أي نقد يتحرك بدون بيع، ليبقى العدّ صحيحاً.'],
-  amount: ['Amount (IQD)', 'المبلغ (د.ع)'], reason: ['Reason', 'السبب'], reason_ph: ['For example: bread supplier', 'مثال: مورّد الخبز'],
+  amount: ['Amount (IQD)', 'المبلغ (د.ع)'], reason: ['Reason (optional)', 'السبب (اختياري)'], reason_ph: ['For example: bread supplier', 'مثال: مورّد الخبز'],
   save: ['Save', 'حفظ'], cancel: ['Cancel', 'إلغاء'], saved: ['Saved', 'تم الحفظ'],
   // Reports
   day: ['Day', 'يوم'], month: ['Month', 'شهر'], year: ['Year', 'سنة'], range: ['Date range', 'فترة'], from: ['From', 'من'], to: ['To', 'إلى'],
@@ -105,7 +105,7 @@ const TEXT = {
   e_not_enough_cash: ['The cash received is less than the total.', 'النقد المستلم أقل من المجموع.'],
   e_invalid_price: ['The price must be a multiple of 250 IQD.', 'يجب أن يكون السعر من مضاعفات 250 د.ع.'],
   e_invalid_amount: ['The amount must be a multiple of 250 IQD.', 'يجب أن يكون المبلغ من مضاعفات 250 د.ع.'],
-  e_reason_required: ['Write a reason.', 'اكتب السبب.'], e_name_required: ['Write a name.', 'اكتب الاسم.'],
+  e_name_required: ['Write a name.', 'اكتب الاسم.'],
   e_category_required: ['Choose a category.', 'اختر قسماً.'], e_barcode_taken: ['Another item already uses this barcode.', 'هذا الباركود مستخدم لمادة أخرى.'],
   e_category_not_empty: ['Move or delete the items in this category first.', 'انقل أو احذف المواد في هذا القسم أولاً.'],
   e_username_taken: ['This username is already used.', 'اسم المستخدم مستخدم بالفعل.'],
