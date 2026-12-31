@@ -87,7 +87,7 @@ function shiftMarkup(s) {
       <tr><th scope="row">${t('opening_check')}</th><td class="n">${money(s.opening_counted)}</td><td class="n">${s.opening_expected === null ? '-' : money(s.opening_expected)}</td><td>${verdict(s.opening_difference)}</td></tr>
       ${s.closed_at && html`<tr><th scope="row">${t('closing_check')}</th><td class="n">${money(s.closing_counted)}</td><td class="n">${money(s.closing_expected)}</td><td>${verdict(s.closing_difference)}</td></tr>`}</tbody></table>
     ${s.note && html`<p><b>${t('note')}:</b> ${s.note}</p>`}
-    ${s.closing_counts && html`<h3>${t('notes_counted')}</h3><div class="notes-counted">${NOTES.filter((n) => s.closing_counts[n]).map((n) => html`<span class="note-${n}"><bdi dir="ltr">${num(n)} × ${s.closing_counts[n]}</bdi></span>`)}</div>`}
+    ${s.closing_counted > 0 && html`<h3>${t('notes_counted')}</h3>${!Object.keys(s.closing_counts).length && html`<p class="muted">${t('total_typed')}</p>`}<div class="notes-counted">${NOTES.filter((n) => s.closing_counts[n]).map((n) => html`<span class="note-${n}"><bdi dir="ltr">${num(n)} × ${s.closing_counts[n]}</bdi></span>`)}</div>`}
     ${s.movements.length > 0 && html`<h3>${t('movements')}</h3>${movementRows(s.movements)}`}
     <h3>${t('sales')} (${s.sales.filter((x) => !x.voided_at).length})</h3>
     ${s.sales.length ? html`<ul class="sales">${s.sales.map((x) => html`<li class="${x.voided_at ? 'void' : ''}"><time>${time(x.sold_at)}</time>

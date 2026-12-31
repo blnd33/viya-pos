@@ -36,9 +36,10 @@ export async function drawerView(el, { user, go, active }) {
   const refresh = async () => { state = await api.get('/drawer'); if (active() && !counting) draw(); };
 
   async function submit(read, path, body, button, next) {
-    const { counts, total } = read();
+    const { body: count, total } = read();
+    if (total % 250) { toast(t('e_invalid_amount'), 'bad'); return; }
     if (!await confirmDialog({ title: t('confirm_count', { n: num(total) }), body: t('confirm_count_body'), yes: t('submit_count'), no: t('count_again') })) return;
-    const result = await api.post(path, { ...body(), counts });
+    const result = await api.post(path, { ...body(), ...count });
     onContinue = next;
     counting = true;
     render(el, countResult(result, button));

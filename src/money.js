@@ -8,8 +8,16 @@ const MAX_AMOUNT = 1_000_000_000;
 export const isAmount = (v) =>
   Number.isSafeInteger(v) && v > 0 && v <= MAX_AMOUNT && v % SMALLEST_NOTE === 0;
 
-/** Validates `{ note: quantity }` and returns the clean counts with their total. */
-export function countNotes(counts) {
+/**
+ * Reads a drawer count: either `counts` as `{ note: quantity }`, or `counted`, the total typed as one amount.
+ * Returns the clean counts (empty for a typed total) with their total.
+ */
+export function readCount({ counts, counted }) {
+  if (counted !== undefined) {
+    check(counts === undefined);
+    check(counted === 0 || isAmount(counted), 'invalid_amount');
+    return { counts: {}, total: counted };
+  }
   check(counts && typeof counts === 'object' && !Array.isArray(counts));
   const clean = {};
   let total = 0;

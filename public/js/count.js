@@ -3,7 +3,7 @@ import { html, icon, money, verdict } from './ui.js';
 
 export const NOTES = [50000, 25000, 10000, 5000, 1000, 500, 250];
 
-/** The cash drawer: one compartment for each note. */
+/** The cash drawer: one compartment for each note, and the total, which can also be typed. */
 export const countTray = () => html`<div class="tray">
   <div class="slots">${NOTES.map((n) => html`<div class="slot note-${n}">
     <div class="note"><bdi dir="ltr">${num(n)}</bdi></div>
@@ -12,13 +12,23 @@ export const countTray = () => html`<div class="tray">
       <button type="button" class="step" data-step="1" data-note="${n}" aria-label="${t('add_one')}, ${num(n)}">${icon('plus')}</button></div>
     <div class="slot-total" data-sub="${n}">${money(0)}</div>
   </div>`)}</div>
-  <div class="tray-lip"><span>${t('counted_total')}</span><strong><span data-counted>${money(0)}</span> <small>${t('iqd')}</small></strong></div>
+  <label class="tray-lip"><span>${t('counted_total')}<small>${t('type_total')}</small></span>
+    <span class="total"><input data-counted inputmode="numeric" dir="ltr" placeholder="0" autocomplete="off"><small>${t('iqd')}</small></span></label>
 </div>`;
 
-/** Keeps the tray's totals in step with what is typed. Returns a reader for the current count. */
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const digits = (v) => v.replace(/[٠-٩]/g, (d) => ARABIC_DIGITS.indexOf(d)).replace(/\D/g, '');
+
+/**
+ * Keeps the tray's totals in step with what is typed. The last thing used wins: typing a total
+ * clears the notes, and counting a note replaces a typed total. Returns a reader for the count.
+ */
 export function wireTray(root) {
   const inputs = [...root.querySelectorAll('[data-count]')];
+  const totalInput = root.querySelector('[data-counted]');
+  let typed = null;
   const read = () => {
+    if (typed !== null) return { body: { counted: typed }, total: typed };
     const counts = {};
     let total = 0;
     for (const input of inputs) {
@@ -26,20 +36,37 @@ export function wireTray(root) {
       if (qty) counts[input.dataset.count] = qty;
       total += qty * input.dataset.count;
     }
-    return { counts, total };
+    return { body: { counts }, total };
   };
   const update = () => {
     for (const input of inputs) {
-      const clean = input.value.replace(/\D/g, '');
+      const clean = digits(input.value);
       if (clean !== input.value) input.value = clean;
       const sub = root.querySelector(`[data-sub="${input.dataset.count}"]`);
       sub.innerHTML = String(money(input.value * input.dataset.count));
       sub.closest('.slot').classList.toggle('filled', Number(input.value) > 0);
     }
-    root.querySelector('[data-counted]').innerHTML = String(money(read().total));
   };
-  root.addEventListener('input', (e) => { if (e.target.dataset.count) update(); });
-  root.addEventListener('focusin', (e) => { if (e.target.dataset.count) e.target.select(); });
+  const updateFromNotes = () => {
+    typed = null;
+    update();
+    const { total } = read();
+    totalInput.value = total ? num(total) : '';
+  };
+  const updateFromTotal = () => {
+    // Keep the caret after the same digit when the commas move.
+    const after = digits(totalInput.value.slice(totalInput.selectionStart)).length;
+    const clean = digits(totalInput.value).slice(0, 9);
+    typed = clean ? Number(clean) : null;
+    totalInput.value = clean && num(clean);
+    let caret = totalInput.value.length;
+    for (let left = after; left > 0 && caret > 0; caret--) if (totalInput.value[caret - 1] !== ',') left--;
+    totalInput.setSelectionRange(caret, caret);
+    for (const input of inputs) input.value = '';
+    update();
+  };
+  root.addEventListener('input', (e) => { if (e.target === totalInput) updateFromTotal(); else if (e.target.dataset.count) updateFromNotes(); });
+  root.addEventListener('focusin', (e) => { if (e.target === totalInput || e.target.dataset.count) e.target.select(); });
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !e.target.dataset.count) return;
     e.preventDefault();
@@ -50,7 +77,7 @@ export function wireTray(root) {
     if (!b) return;
     const input = root.querySelector(`[data-count="${b.dataset.note}"]`);
     input.value = Math.max(0, Math.min(99999, Number(input.value) + Number(b.dataset.step))) || '';
-    update();
+    updateFromNotes();
   });
   return read;
 }

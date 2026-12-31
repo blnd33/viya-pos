@@ -29,11 +29,11 @@ const TEXT = {
   // Shifts and the drawer
   shift_n: ['Shift {n}', 'الوردية {n}'], start_shift: ['Start shift', 'بدء الوردية'],
   start_title: ['Count the drawer to start your shift', 'عُدّ النقد في الدرج لبدء ورديتك'],
-  start_body: ['Enter how many of each note are in the drawer now.', 'أدخل عدد كل ورقة نقدية موجودة في الدرج الآن.'],
+  start_body: ['Enter the money in the drawer now.', 'أدخل النقد الموجود في الدرج الآن.'],
   which_shift: ['Which shift?', 'أي وردية؟'], end_shift: ['End shift', 'إنهاء الوردية'],
   end_title: ['Count the drawer to end shift {n}', 'عُدّ النقد في الدرج لإنهاء الوردية {n}'],
-  end_body: ['Count every note in the drawer. The result appears after you submit.', 'عُدّ كل الأوراق النقدية في الدرج. تظهر النتيجة بعد الإرسال.'],
-  counted_total: ['Counted', 'المعدود'], note_optional: ['Note for the admin (optional)', 'ملاحظة للمدير (اختياري)'],
+  end_body: ['Count all the money in the drawer. The result appears after you submit.', 'عُدّ كل النقد الموجود في الدرج. تظهر النتيجة بعد الإرسال.'],
+  counted_total: ['Counted', 'المعدود'], type_total: ['Count the notes above, or type the total here', 'عُدّ الأوراق أعلاه، أو اكتب المجموع هنا'], note_optional: ['Note for the admin (optional)', 'ملاحظة للمدير (اختياري)'],
   submit_count: ['Submit count', 'إرسال العدّ'], notes_of: ['Number of {n} notes', 'عدد أوراق فئة {n}'],
   confirm_count: ['You counted {n}. Submit it?', 'المبلغ المعدود {n}. هل تريد إرساله؟'],
   confirm_count_body: ['You cannot change the count after this.', 'لا يمكنك تغيير العدّ بعد ذلك.'],
@@ -68,7 +68,7 @@ const TEXT = {
   closed_by: ['Closed by {name}', 'أغلقها {name}'], note: ['Note', 'ملاحظة'], close: ['Close', 'إغلاق'],
   void: ['Void', 'إلغاء البيع'], void_title: ['Void this sale of {n}?', 'هل تريد إلغاء هذا البيع بقيمة {n}؟'],
   void_body: ['The cash goes back to the customer and leaves the drawer total. This cannot be undone.', 'يُعاد النقد إلى الزبون ويُخصم من مجموع الدرج. لا يمكن التراجع عن ذلك.'],
-  voided_by: ['Voided by {name}', 'ألغاه {name}'], notes_counted: ['Notes counted at closing', 'الأوراق المعدودة عند الإغلاق'],
+  voided_by: ['Voided by {name}', 'ألغاه {name}'], notes_counted: ['Notes counted at closing', 'الأوراق المعدودة عند الإغلاق'], total_typed: ['Only the total was typed.', 'تم إدخال المجموع فقط.'],
   // Catalog
   categories: ['Categories', 'الأقسام'], category: ['Category', 'القسم'], add_category: ['Add category', 'إضافة قسم'], edit_category: ['Edit category', 'تعديل القسم'],
   add_item: ['Add item', 'إضافة مادة'], edit_item: ['Edit item', 'تعديل المادة'], edit: ['Edit', 'تعديل'], name_en: ['English name', 'الاسم بالإنجليزية'], name_ar: ['Arabic name', 'الاسم بالعربية'],

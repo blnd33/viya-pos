@@ -151,3 +151,34 @@ test('counts must use real notes and whole quantities', () => {
   }
   assert.throws(() => drawer.openShift(ali, { number: 3, counts: {} }), code('invalid_input'));
 });
+
+test('the counted money can be typed as one total', () => {
+  const { drawer, db, ali, tea, sell } = setup();
+  const start = drawer.openShift(ali, { number: 1, counted: 50000 });
+  assert.equal(start.counted, 50000);
+  sell(ali, tea, 2);
+  const end = drawer.closeShift(ali, { shift_id: start.shift_id, counted: 50750 });
+  assert.deepEqual([end.counted, end.expected, end.difference], [50750, 51000, -250]);
+  assert.equal(db.prepare('SELECT closing_counts FROM shifts').get().closing_counts, '{}');
+  // The next shift is compared with the typed total. An empty drawer is a valid count.
+  assert.equal(drawer.openShift(ali, { number: 2, counted: 0 }).difference, -50750);
+});
+
+test('a typed total must be real money and cannot be mixed with notes', () => {
+  const { drawer, ali } = setup();
+  for (const counted of [-250, 100, 250.5, '500', null, 1e12]) {
+    assert.throws(() => drawer.openShift(ali, { number: 1, counted }), code('invalid_amount'));
+  }
+  assert.throws(() => drawer.openShift(ali, { number: 1, counted: 500, counts: { 500: 1 } }), code('invalid_input'));
+});
+
+test('a repeated typed count must be the same total', () => {
+  const { drawer, ali } = setup();
+  const first = drawer.openShift(ali, { number: 1, counted: 5000 });
+  assert.deepEqual(drawer.openShift(ali, { number: 1, counted: 5000 }), first);
+  assert.throws(() => drawer.openShift(ali, { number: 1, counted: 6000 }), code('shift_already_open'));
+  const { shift_id } = first;
+  const end = drawer.closeShift(ali, { shift_id, counted: 5000 });
+  assert.deepEqual(drawer.closeShift(ali, { shift_id, counted: 5000 }), end);
+  assert.throws(() => drawer.closeShift(ali, { shift_id, counted: 6000 }), code('shift_closed'));
+});

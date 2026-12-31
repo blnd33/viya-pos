@@ -1,6 +1,6 @@
 import { tx } from './db.js';
 import { check, isId, text } from './errors.js';
-import { countNotes, isAmount } from './money.js';
+import { isAmount, readCount } from './money.js';
 
 const isAdmin = (user) => user.role === 'admin';
 const clientId = (v) => { check(typeof v === 'string' && v.length > 0 && v.length <= 64); return v; };
@@ -71,11 +71,12 @@ export function createDrawer({ db, now, local }) {
 
     openShift(user, input) {
       check(input.number === 1 || input.number === 2);
-      const { counts, total } = countNotes(input.counts);
+      const { counts, total } = readCount(input);
       return tx(db, () => {
         const open = openRow();
         // The same count again means the first answer was lost on the way back.
-        if (open?.user_id === user.id && open.number === input.number && open.opening_counts === JSON.stringify(counts)) return openingResult(open);
+        if (open?.user_id === user.id && open.number === input.number
+          && open.opening_counted === total && open.opening_counts === JSON.stringify(counts)) return openingResult(open);
         check(!open, 'shift_already_open', 409);
         const expected = balanceBetweenShifts();
         const { lastInsertRowid } = db.prepare(`INSERT INTO shifts
@@ -88,12 +89,12 @@ export function createDrawer({ db, now, local }) {
 
     /** `shift_id` is the shift the person was looking at, so an old screen cannot close a newer one. */
     closeShift(user, input) {
-      const { counts, total } = countNotes(input.counts);
+      const { counts, total } = readCount(input);
       check(input.shift_id === undefined || isId(input.shift_id));
       return tx(db, () => {
         const asked = input.shift_id && shiftById(input.shift_id);
         if (asked?.closed_at) {
-          check(asked.closed_by === user.id && asked.closing_counts === JSON.stringify(counts), 'shift_closed', 409);
+          check(asked.closed_by === user.id && asked.closing_counted === total && asked.closing_counts === JSON.stringify(counts), 'shift_closed', 409);
           return closingResult(asked);
         }
         const shift = myOpenShift(user);
