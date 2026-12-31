@@ -21,7 +21,7 @@ npm run demo
 ```
 
 Open http://localhost:3100. The terminal prints the sample users and password. Sample data lives in
-`data/demo` and is made again on every start.
+`data/demo-3100` and is made again on every start.
 
 ## Put it online
 

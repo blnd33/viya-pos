@@ -71,7 +71,7 @@ export async function sellView(el, { user, go, active }) {
     jump.hidden = !sale.lines.length;
     render(jump, html`<span>${t('ticket')}</span>${money(sale.pending?.total ?? total())}`);
     if (finished) {
-      render(ticket, html`<div class="paid"><p>${t('sale_done')}</p>
+      render(ticket, html`<div class="paid"><div class="tick">${icon('check')}</div><p>${t('sale_done')}</p>
         ${finished.change ? html`<h2>${t('give_change')}</h2><div class="paid-change">${money(finished.change)}</div>` : html`<h2>${t('no_change')}</h2>`}
         <button class="btn big" data-do="next">${t('next_sale')}</button></div>`);
       return;
@@ -163,5 +163,8 @@ export async function sellView(el, { user, go, active }) {
   dropMissing();
   drawTabs();
   draw();
-  return () => document.removeEventListener('keydown', onKey);
+  // On a phone the shortcut to the sale steps aside once the sale itself is in view.
+  const seen = new IntersectionObserver(([x]) => el.querySelector('.to-ticket').classList.toggle('seen', x.isIntersecting), { rootMargin: '0px 0px -180px' });
+  seen.observe(ticket);
+  return () => { document.removeEventListener('keydown', onKey); seen.disconnect(); };
 }

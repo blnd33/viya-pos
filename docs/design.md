@@ -37,10 +37,11 @@ never stores `/api` answers: an old drawer amount would be worse than none. Offl
 out on purpose, because two devices could then disagree about the one cash drawer.
 
 ## Look
-Logo red `#CB1517` is reserved for the brand and the charge button; navy `#181C35` does the rest.
-The typeface is Alexandria, whose Latin letters match the logo's lettering and which was drawn with
-Arabic as an equal. The signature element is the cash count: a drawer with one compartment per
-note, tinted like the real note.
+Apple's interface style, in VIYA's colors: soft grouped surfaces on light gray, a translucent bar with
+a floating pill menu (a tab bar on phones), iOS switches, steppers, alerts and sheets, and short
+springy motion that answers a touch. Navy `#181C35` is text and primary buttons; logo red `#CB1517` is
+kept for the charge button and the selected tab. Apple devices use San Francisco; others get Inter and
+IBM Plex Sans Arabic. The cash count shows each note as a card in its own color that fills when counted.
 
 ## Not included
 Stock levels, receipt printing, card payments, supplier purchases.

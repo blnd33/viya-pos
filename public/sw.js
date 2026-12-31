@@ -3,7 +3,7 @@
 const CACHE = 'viya-pos';
 const FILES = [
   '/', '/css/app.css', '/manifest.webmanifest',
-  '/fonts/alexandria-latin-wght-normal.woff2', '/fonts/alexandria-arabic-wght-normal.woff2',
+  '/fonts/inter.woff2', '/fonts/plex-arabic-400.woff2', '/fonts/plex-arabic-500.woff2', '/fonts/plex-arabic-600.woff2', '/fonts/plex-arabic-700.woff2',
   '/img/logo.svg', '/img/mark.svg', '/img/icon-192.png',
   '/js/app.js', '/js/api.js', '/js/count.js', '/js/i18n.js', '/js/install.js', '/js/period.js', '/js/ui.js',
   '/js/views/drawer.js', '/js/views/items.js', '/js/views/reports.js', '/js/views/sell.js', '/js/views/users.js',

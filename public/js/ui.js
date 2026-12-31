@@ -27,6 +27,7 @@ const PATHS = {
   items: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.5 2.800 3.5 5.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', alert: '<path d="M12 6.5v7M12 17.2v.1"/>',
   chevron: '<path d="M9 5l7 7-7 7"/>',
 };
 export const icon = (name) => new Safe(`<svg class="icon icon-${name}" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`);
@@ -49,16 +50,16 @@ export function actions(el, map) {
 export function toast(message, kind = 'ok') {
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
-  el.textContent = message;
+  render(el, html`${icon(kind === 'bad' ? 'alert' : 'check')}<span>${message}</span>`);
   // An open dialog covers the page, so the message has to live inside it to be seen.
   const host = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.getElementById('toasts');
   host.append(el);
   setTimeout(() => el.remove(), kind === 'bad' ? 6000 : 2500);
 }
 
-export function openDialog(markup, { wide = false } = {}) {
+export function openDialog(markup, { kind = '' } = {}) {
   const d = document.createElement('dialog');
-  if (wide) d.className = 'wide';
+  d.className = kind;
   render(d, markup);
   document.body.append(d);
   d.addEventListener('close', () => d.remove());
@@ -70,7 +71,7 @@ export function openDialog(markup, { wide = false } = {}) {
 /** Resolves true only when the person presses the confirm button. */
 export const confirmDialog = ({ title, body, yes, no = t('cancel') }) => new Promise((resolve) => {
   const d = openDialog(html`<h2>${title}</h2><p>${body}</p>
-    <div class="row end"><button class="btn" data-close>${no}</button><button class="btn primary" data-yes>${yes}</button></div>`);
+    <div class="row end"><button class="btn" data-close>${no}</button><button class="btn primary" data-yes>${yes}</button></div>`, { kind: 'alert' });
   let ok = false;
   d.querySelector('[data-yes]').addEventListener('click', () => { ok = true; d.close(); });
   d.addEventListener('close', () => resolve(ok));

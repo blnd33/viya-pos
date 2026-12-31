@@ -4,9 +4,10 @@ const TEXT = {
   sell: ['Sell', 'البيع'], drawer: ['Cash drawer', 'درج النقد'], reports: ['Reports', 'التقارير'],
   shifts: ['Shifts', 'الورديات'], items: ['Items', 'المواد'], users: ['Users', 'المستخدمون'],
   sign_out: ['Sign out', 'تسجيل الخروج'], other_language: ['العربية', 'English'],
+  account: ['Account', 'الحساب'],
   // Sign in
   sign_in: ['Sign in', 'تسجيل الدخول'], username: ['Username', 'اسم المستخدم'], password: ['Password', 'كلمة المرور'],
-  sign_in_hint: ['Sign in to open the till.', 'سجّل الدخول لفتح نقطة البيع.'],
+  sign_in_hint: ['Use your VIYA POS account.', 'استخدم حسابك في VIYA POS.'],
   install_app: ['Install the app', 'تثبيت التطبيق'],
   offline_bar: ['No internet. Selling continues when the connection is back.', 'لا يوجد إنترنت. يستمر البيع عند عودة الاتصال.'],
   // Selling

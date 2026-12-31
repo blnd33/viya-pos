@@ -4,8 +4,9 @@ import { openDb } from '../src/db.js';
 import { createServices } from '../src/services.js';
 import { createApp } from '../src/app.js';
 
-const DIR = 'data/demo';
-const PORT = process.env.PORT ?? 3100;
+const PORT = process.argv[2] ?? process.env.PORT ?? 3100;
+// One folder per port, so two demos can run side by side.
+const DIR = `data/demo-${Number(PORT)}`;
 const DEMO_PASSWORD = 'viya-demo-2026';
 
 rmSync(DIR, { recursive: true, force: true });

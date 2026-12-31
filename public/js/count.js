@@ -59,6 +59,7 @@ export function wireTray(root) {
 export function countResult(r, button) {
   const kind = r.difference === null ? 'first' : r.difference === 0 ? 'correct' : r.difference < 0 ? 'short' : 'over';
   return html`<section class="result ${kind}">
+    <div class="tick">${icon(r.difference ? 'alert' : 'check')}</div>
     <h1>${kind === 'first' ? t('first_count') : t(kind, { n: num(Math.abs(r.difference)) })}</h1>
     <p>${t(`${kind === 'first' ? 'first_count' : kind}_body`)}</p>
     <dl><div><dt>${t('counted_total')}</dt><dd>${money(r.counted)}</dd></div>

@@ -38,19 +38,19 @@ function signIn(message = '') {
   visit++;
   closeDialogs();
   render(root, html`<main class="signin">
-    <div class="signin-art" aria-hidden="true"><img src="/img/mark.svg" alt=""></div>
-    <div class="signin-side">
-      <button class="lang" data-do="lang" lang="${getLang() === 'ar' ? 'en' : 'ar'}">${t('other_language')}</button>
-      <form>
-        <img class="logo" src="/img/logo.svg" alt="VIYA Institutes &amp; Vocational High Schools" width="282" height="133">
-        <p>${t('sign_in_hint')}</p>
-        <label class="field"><span>${t('username')}</span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto" required></label>
-        <label class="field"><span>${t('password')}</span><input name="password" type="password" autocomplete="current-password" required></label>
-        <p class="error" role="alert" ${message ? '' : html`hidden`}>${message}</p>
-        <button class="btn primary big">${t('sign_in')}</button>
-        <button type="button" class="btn" data-do="install" ${canInstall() ? '' : html`hidden`}>${t('install_app')}</button>
-      </form>
-    </div></main>`);
+    <button class="lang" data-do="lang" lang="${getLang() === 'ar' ? 'en' : 'ar'}">${t('other_language')}</button>
+    <form>
+      <img class="logo" src="/img/logo.svg" alt="VIYA Institutes &amp; Vocational High Schools" width="270" height="128">
+      <h1>${t('sign_in')}</h1>
+      <p>${t('sign_in_hint')}</p>
+      <div class="joined">
+        <label><input name="username" placeholder=" " autocomplete="username" autocapitalize="none" spellcheck="false" required><span>${t('username')}</span></label>
+        <label><input name="password" type="password" placeholder=" " autocomplete="current-password" required><span>${t('password')}</span></label>
+      </div>
+      <p class="error" role="alert" ${message ? '' : html`hidden`}>${message}</p>
+      <button class="btn primary big">${t('sign_in')}</button>
+      <button type="button" class="link" data-do="install" ${canInstall() ? '' : html`hidden`}>${t('install_app')}</button>
+    </form></main>`);
   const form = root.querySelector('form');
   form.username.focus();
   form.addEventListener('submit', async (e) => {
@@ -74,8 +74,10 @@ function shell() {
   render(root, html`<header class="bar">
       <a class="brand" href="#/sell"><img src="/img/logo.svg" alt="VIYA" height="46"></a>
       <nav>${pages().map((p) => html`<a href="#/${p}">${icon(p)}<span>${t(p)}</span></a>`)}</nav>
-      <div class="who"><button class="lang" data-do="lang" lang="${getLang() === 'ar' ? 'en' : 'ar'}">${t('other_language')}</button>
-        <span class="who-name">${user.name}</span><button class="link" data-do="out">${t('sign_out')}</button></div>
+      <div class="who"><button class="avatar" popovertarget="account" aria-label="${t('account')}">${[...user.name][0].toUpperCase()}</button>
+        <div id="account" class="menu" popover><p>${user.name}<small>${t(`role_${user.role}`)}</small></p>
+          <button data-do="lang" lang="${getLang() === 'ar' ? 'en' : 'ar'}">${t('other_language')}</button>
+          <button class="out" data-do="out">${t('sign_out')}</button></div></div>
     </header><main id="view"></main>`);
   show();
 }
@@ -118,6 +120,7 @@ actions(root, {
   boot: () => boot(),
   lang: switchLang,
   out: async () => {
+    document.getElementById('account')?.hidePopover();
     if (saleUnconfirmed()) { toast(t('confirm_first'), 'bad'); go('sell'); return; }
     await api.post('/logout'); forgetSale(); location.hash = ''; signIn();
   },

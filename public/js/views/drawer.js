@@ -52,7 +52,7 @@ export async function drawerView(el, { user, go, active }) {
     counting = true;
     render(el, html`<div class="count-page"><div class="page-head"><div><h1>${t('start_title')}</h1><p>${t('start_body')}</p></div>
       ${admin && html`<button class="btn" data-do="back">${t('back')}</button>`}</div>
-      <fieldset class="shift-pick"><legend>${t('which_shift')}</legend>${[1, 2].map((n) => html`<label><input type="radio" name="number" value="${n}" ${n === number ? html`checked` : ''}><span>${t('shift_n', { n })}</span></label>`)}</fieldset>
+      <fieldset class="shift-pick"><legend>${t('which_shift')}</legend><div>${[1, 2].map((n) => html`<label><input type="radio" name="number" value="${n}" ${n === number ? html`checked` : ''}><span>${t('shift_n', { n })}</span></label>`)}</div></fieldset>
       ${countTray()}<div class="row end"><button class="btn primary big" data-do="open">${t('start_shift')}</button></div></div>`);
     read = wireTray(el.querySelector('.tray'));
   }
