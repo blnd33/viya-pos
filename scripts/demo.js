@@ -7,7 +7,7 @@ import { createApp } from '../src/app.js';
 const PORT = process.argv[2] ?? process.env.PORT ?? 3100;
 // One folder per port, so two demos can run side by side.
 const DIR = `data/demo-${Number(PORT)}`;
-const DEMO_PASSWORD = 'viya-demo-2026';
+const DEMO_PASSWORD = 'admin123';
 
 rmSync(DIR, { recursive: true, force: true });
 const db = openDb(`${DIR}/demo.db`);
